@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 4 Organic Chemistry — Interactive Study Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+--ink:#16233B; --paper:#FAFBFC; --card:#FFFFFF;
+--teal:#0F6E56; --teal-light:#E1F5EE;
+--coral:#D85A30; --coral-light:#FAECE7;
+--blue:#185FA5; --blue-light:#E6F1FB;
+--amber:#BA7517; --amber-light:#FAEEDA;
+--gray:#5F5E5A; --border:#E3E6EA;
+--radius:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--paper);color:var(--ink);line-height:1.7;font-size:16px}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;font-weight:700;line-height:1.2}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+
+nav{position:sticky;top:0;background:rgba(250,251,252,0.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);z-index:100}
+nav .wrap{display:flex;align-items:center;gap:8px;padding:12px 24px;overflow-x:auto}
+nav a{font-size:13px;font-weight:500;color:var(--gray);text-decoration:none;padding:6px 12px;border-radius:20px;white-space:nowrap;transition:all .2s}
+nav a:hover{background:var(--teal-light);color:var(--teal)}
+nav .logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--ink);margin-right:12px}
+
+header{padding:64px 0 48px;position:relative;overflow:hidden}
+header h1{font-size:clamp(32px,5vw,52px);margin-bottom:16px;max-width:700px}
+header h1 span{color:var(--teal)}
+header p{font-size:18px;color:var(--gray);max-width:560px}
+.hero-mol{position:absolute;right:-40px;top:20px;opacity:0.13;pointer-events:none}
+
+section{padding:48px 0}
+section h2{font-size:28px;margin-bottom:8px}
+section .sub{color:var(--gray);margin-bottom:28px;max-width:640px}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--teal);background:var(--teal-light);padding:4px 12px;border-radius:20px;margin-bottom:12px}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;padding:10px 12px;border-bottom:2px solid var(--ink);font-family:'Space Grotesk',sans-serif}
+td{padding:10px 12px;border-bottom:1px solid var(--border)}
+tr:hover td{background:var(--teal-light)}
+.mono{font-family:ui-monospace,monospace;font-size:13px}
+
+.mol-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.mol-tab{font-size:13px;font-weight:500;padding:8px 16px;border:1px solid var(--border);border-radius:20px;background:var(--card);cursor:pointer;transition:all .2s}
+.mol-tab:hover{border-color:var(--teal)}
+.mol-tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.mol-stage{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center}
+.mol-name{font-size:18px;font-weight:600;font-family:'Space Grotesk',sans-serif;margin-top:12px}
+.mol-detail{font-size:14px;color:var(--gray);max-width:600px;margin:6px auto 0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.fg-pulse{animation:pulse 2s infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.atom-float{animation:floaty 3.5s ease-in-out infinite}
+
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.quiz-q h4{font-size:16px;margin-bottom:14px}
+.quiz-opt{display:block;width:100%;text-align:left;font-size:14px;font-family:'Inter',sans-serif;padding:12px 16px;margin-bottom:8px;border:1px solid var(--border);border-radius:8px;background:var(--paper);cursor:pointer;transition:all .15s}
+.quiz-opt:hover{border-color:var(--teal);background:var(--teal-light)}
+.quiz-opt.correct{background:var(--teal-light);border-color:var(--teal);color:var(--teal);font-weight:600}
+.quiz-opt.wrong{background:var(--coral-light);border-color:var(--coral);color:var(--coral)}
+.quiz-explain{display:none;font-size:14px;color:var(--gray);background:var(--blue-light);border-radius:8px;padding:12px 16px;margin-top:8px}
+.quiz-explain.show{display:block}
+.score-pill{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:600;padding:12px 20px;border-radius:30px;font-size:14px;box-shadow:0 4px 20px rgba(22,35,59,0.25);z-index:200}
+
+.pathway{overflow-x:auto;padding:12px 0}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;margin:2px}
+.badge.teal{background:var(--teal-light);color:var(--teal)}
+.badge.coral{background:var(--coral-light);color:var(--coral)}
+.badge.blue{background:var(--blue-light);color:var(--blue)}
+.badge.amber{background:var(--amber-light);color:var(--amber)}
+
+footer{padding:40px 0;border-top:1px solid var(--border);color:var(--gray);font-size:13px}
+@media(max-width:640px){header{padding:40px 0 32px}section{padding:32px 0}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+<span class="logo">⌬ Unit 4 Hub</span>
+<a href="#groups">Functional groups</a>
+<a href="#naming">Naming</a>
+<a href="#properties">Properties</a>
+<a href="#reactions">Reactions</a>
+<a href="#spectra">Spectroscopy</a>
+<a href="#polymers">Polymers</a>
+<a href="#quiz">Quiz</a>
+</div></nav>
+
+<header><div class="wrap">
+<h1>Organic chemistry, <span>actually explained</span></h1>
+<p>Every structure, reaction and spectrum in QCAA Chemistry Unit 4 — with interactive molecular models and practice questions that give instant feedback.</p>
+<svg class="hero-mol" width="400" height="300" viewBox="0 0 400 300">
+<line x1="50" y1="150" x2="150" y2="100" stroke="#16233B" stroke-width="3"/>
+<line x1="150" y1="100" x2="250" y2="150" stroke="#16233B" stroke-width="3"/>
+<line x1="250" y1="150" x2="350" y2="100" stroke="#16233B" stroke-width="3"/>
+<line x1="250" y1="150" x2="250" y2="250" stroke="#16233B" stroke-width="3"/>
+<circle cx="50" cy="150" r="24" fill="#16233B"/>
+<circle cx="150" cy="100" r="24" fill="#16233B"/>
+<circle cx="250" cy="150" r="24" fill="#16233B"/>
+<circle cx="350" cy="100" r="24" fill="#D85A30"/>
+<circle cx="250" cy="250" r="24" fill="#D85A30"/>
+</svg>
+</div></header>
+
+<section id="groups"><div class="wrap">
+<span class="tag">Topic 1</span>
+<h2>Functional groups — the interactive model</h2>
+<p class="sub">The functional group is the part of the molecule that determines its identity, smell, reactivity and name. Click through each one — the pulsing atoms are the functional group itself.</p>
+<div class="mol-tabs" id="molTabs"></div>
+<div class="mol-stage">
+<svg id="molsvg" width="100%" height="280" viewBox="0 0 600 280"></svg>
+<p class="mol-name" id="molname"></p>
+<p class="mol-detail" id="moldetail"></p>
+</div>
+<div style="margin-top:24px" class="card">
+<table>
+<tr><th>Group</th><th>Structure</th><th>Suffix</th><th>Smell / ID clue</th><th>Key property</th></tr>
+<tr><td>Alkane</td><td class="mono">C−C, C−H only</td><td>-ane</td><td>Petrol</td><td>Unreactive, non-polar</td></tr>
+<tr><td>Alkene</td><td class="mono">C=C</td><td>-ene</td><td>—</td><td>Addition reactions, decolourises bromine water</td></tr>
+<tr><td>Alcohol</td><td class="mono">−OH</td><td>-ol</td><td>Alcoholic</td><td>H-bonding, high BP, soluble</td></tr>
+<tr><td>Aldehyde</td><td class="mono">−CHO (end)</td><td>-al</td><td>Pungent</td><td>Reducing agent — silver mirror with Tollens</td></tr>
+<tr><td>Ketone</td><td class="mono">C=O (middle)</td><td>-one</td><td>Nail polish</td><td>Cannot be oxidised further</td></tr>
+<tr><td>Carboxylic acid</td><td class="mono">−COOH</td><td>-anoic acid</td><td>Sour / vinegar</td><td>Weakly acidic, strong H-bonding</td></tr>
+<tr><td>Ester</td><td class="mono">−COO−</td><td>-yl -anoate</td><td>Sweet / fruity</td><td>Made from acid + alcohol</td></tr>
+<tr><td>Amine</td><td class="mono">−NH₂</td><td>-amine</td><td>Fishy</td><td>Weakly basic</td></tr>
+<tr><td>Amide</td><td class="mono">−CONH₂</td><td>-amide</td><td>—</td><td>Peptide links in proteins</td></tr>
+<tr><td>Halide</td><td class="mono">−X (F,Cl,Br,I)</td><td>halo- prefix</td><td>—</td><td>Substitution reactions</td></tr>
+</table>
+</div>
+</div></section>
+
+<section id="naming"><div class="wrap">
+<span class="tag">Topic 1</span>
+<h2>IUPAC naming — the 4-step system</h2>
+<p class="sub">Every organic name is built the same way. Follow this order every time and you can name anything.</p>
+<div class="grid2">
+<div class="card"><h3 style="font-size:17px;margin-bottom:10px">1 — Find the longest chain</h3><p style="font-size:14px;color:var(--gray)">Count the longest continuous carbon chain that includes the functional group. This gives the stem: meth (1), eth (2), prop (3), but (4), pent (5), hex (6), hept (7), oct (8).</p></div>
+<div class="card"><h3 style="font-size:17px;margin-bottom:10px">2 — Identify the functional group</h3><p style="font-size:14px;color:var(--gray)">The highest-priority group gives the suffix. Priority order: carboxylic acid &gt; ester &gt; amide &gt; aldehyde &gt; ketone &gt; alcohol &gt; amine &gt; alkene &gt; alkane.</p></div>
+<div class="card"><h3 style="font-size:17px;margin-bottom:10px">3 — Number the chain</h3><p style="font-size:14px;color:var(--gray)">Number from the end that gives the functional group the LOWEST number. Aldehydes and carboxylic acids are always carbon 1 (no number needed).</p></div>
+<div class="card"><h3 style="font-size:17px;margin-bottom:10px">4 — Add substituents alphabetically</h3><p style="font-size:14px;color:var(--gray)">Branches get prefixes: methyl, ethyl, propyl. Halogens: fluoro, chloro, bromo, iodo. List alphabetically with position numbers: 2-bromo-3-methylbutan-1-ol.</p></div>
+</div>
+<div class="card" style="margin-top:16px;background:var(--amber-light);border-color:var(--amber)">
+<h3 style="font-size:16px;color:var(--amber);margin-bottom:8px">⚠ Ester naming — the trap</h3>
+<p style="font-size:14px">Esters are named backwards from how they're written. CH₃COOC₂H₅: the alcohol part (−C₂H₅ = ethyl) comes FIRST in the name, the acid part (CH₃COO− = ethanoate) comes second → <strong>ethyl ethanoate</strong>. The alkyl group written last in the formula is said first in the name.</p>
+</div>
+</div></section>
+
+<section id="properties"><div class="wrap">
+<span class="tag">Topic 1</span>
+<h2>Physical properties &amp; trends</h2>
+<p class="sub">Properties are driven by intermolecular forces. The stronger the forces between molecules, the higher the boiling point and the lower the volatility.</p>
+<div class="grid3">
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Dispersion forces</h3><p style="font-size:14px;color:var(--gray)">Present in ALL molecules. Increase with chain length — that's why boiling point rises as carbon chains get longer. Branching decreases surface contact → lower BP.</p><span class="badge teal">alkanes</span><span class="badge teal">alkenes</span></div>
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Dipole-dipole</h3><p style="font-size:14px;color:var(--gray)">Between polar molecules with permanent dipoles. C=O groups create polarity without hydrogen bonding.</p><span class="badge blue">aldehydes</span><span class="badge blue">ketones</span><span class="badge blue">esters</span></div>
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Hydrogen bonding</h3><p style="font-size:14px;color:var(--gray)">Strongest intermolecular force. Needs H bonded to O or N. Explains high BPs and water solubility.</p><span class="badge coral">alcohols</span><span class="badge coral">carboxylic acids</span><span class="badge coral">amines</span><span class="badge coral">amides</span></div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3 style="font-size:16px;margin-bottom:10px">Boiling point ranking for same chain length</h3>
+<p style="font-size:15px" class="mono">carboxylic acid &gt; amide &gt; alcohol &gt; amine &gt; ketone ≈ aldehyde &gt; ester &gt; alkane</p>
+<p style="font-size:14px;color:var(--gray);margin-top:8px">Carboxylic acids H-bond in pairs (dimers), doubling their effective size. Solubility in water follows the same logic — but decreases as the carbon chain grows (the non-polar tail dominates past ~4 carbons).</p>
+</div>
+</div></section>
+
+<section id="reactions"><div class="wrap">
+<span class="tag">Topic 2</span>
+<h2>Reactions &amp; pathways</h2>
+<p class="sub">Unit 4 reactions form a connected map. Learn the pathways, not isolated reactions — exam questions ask you to convert compound A into compound C via B.</p>
+<div class="card pathway">
+<svg width="100%" viewBox="0 0 1000 400" style="min-width:800px">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5F5E5A"/></marker></defs>
+<rect x="30" y="160" width="130" height="60" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="95" y="185" text-anchor="middle" font-size="15" font-weight="600" fill="#085041" font-family="Space Grotesk">Alkene</text>
+<text x="95" y="205" text-anchor="middle" font-size="12" fill="#0F6E56">C=C</text>
+<rect x="250" y="160" width="130" height="60" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+<text x="315" y="185" text-anchor="middle" font-size="15" font-weight="600" fill="#0C447C" font-family="Space Grotesk">Alcohol</text>
+<text x="315" y="205" text-anchor="middle" font-size="12" fill="#185FA5">−OH</text>
+<rect x="470" y="60" width="130" height="60" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="535" y="85" text-anchor="middle" font-size="15" font-weight="600" fill="#633806" font-family="Space Grotesk">Aldehyde</text>
+<text x="535" y="105" text-anchor="middle" font-size="12" fill="#BA7517">−CHO</text>
+<rect x="470" y="260" width="130" height="60" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="535" y="285" text-anchor="middle" font-size="15" font-weight="600" fill="#633806" font-family="Space Grotesk">Ketone</text>
+<text x="535" y="305" text-anchor="middle" font-size="12" fill="#BA7517">C=O middle</text>
+<rect x="690" y="60" width="150" height="60" rx="10" fill="#FAECE7" stroke="#D85A30" stroke-width="1.5"/>
+<text x="765" y="85" text-anchor="middle" font-size="15" font-weight="600" fill="#712B13" font-family="Space Grotesk">Carboxylic acid</text>
+<text x="765" y="105" text-anchor="middle" font-size="12" fill="#D85A30">−COOH</text>
+<rect x="690" y="260" width="150" height="60" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="765" y="285" text-anchor="middle" font-size="15" font-weight="600" fill="#26215C" font-family="Space Grotesk">Ester</text>
+<text x="765" y="305" text-anchor="middle" font-size="12" fill="#534AB7">−COO−</text>
+<line x1="160" y1="190" x2="245" y2="190" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="202" y="180" text-anchor="middle" font-size="11" fill="#5F5E5A">+H₂O / H⁺</text>
+<line x1="345" y1="160" x2="480" y2="112" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="400" y="120" text-anchor="middle" font-size="11" fill="#5F5E5A">oxidation 1°</text>
+<line x1="345" y1="220" x2="480" y2="268" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="400" y="262" text-anchor="middle" font-size="11" fill="#5F5E5A">oxidation 2°</text>
+<line x1="600" y1="90" x2="685" y2="90" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="642" y="80" text-anchor="middle" font-size="11" fill="#5F5E5A">oxidation</text>
+<line x1="765" y1="120" x2="765" y2="255" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="855" y="190" text-anchor="middle" font-size="11" fill="#5F5E5A">+ alcohol / H⁺</text>
+<text x="855" y="204" text-anchor="middle" font-size="11" fill="#5F5E5A">esterification</text>
+</svg>
+</div>
+<div class="grid2" style="margin-top:16px">
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Addition (alkenes)</h3><p style="font-size:14px;color:var(--gray)">C=C opens up and atoms add across it. +H₂/Ni → alkane. +H₂O/H⁺ → alcohol. +Br₂ → dibromide (decolourises bromine water — the test for unsaturation). Markovnikov: H goes to the carbon that already has more H.</p></div>
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Substitution (alkanes &amp; halides)</h3><p style="font-size:14px;color:var(--gray)">Alkane + X₂ with UV light → haloalkane (one H swapped for X). Haloalkane + OH⁻ → alcohol. Slower and messier than addition.</p></div>
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Oxidation (alcohols)</h3><p style="font-size:14px;color:var(--gray)">Oxidant: acidified dichromate Cr₂O₇²⁻/H⁺ (orange → green) or MnO₄⁻/H⁺ (purple → colourless). Primary alcohol → aldehyde → carboxylic acid. Secondary → ketone (stops). Tertiary → no reaction.</p></div>
+<div class="card"><h3 style="font-size:16px;margin-bottom:8px">Esterification (condensation)</h3><p style="font-size:14px;color:var(--gray)">Carboxylic acid + alcohol ⇌ ester + water, with concentrated H₂SO₄ catalyst and heat. Reversible — the reverse is hydrolysis. The O in the water comes from the acid's OH.</p></div>
+</div>
+</div></section>
+
+<section id="spectra"><div class="wrap">
+<span class="tag">Topic 2</span>
+<h2>Spectroscopy — the detective toolkit</h2>
+<p class="sub">Every identification question follows the same sequence: mass spectrum → molecular formula → DoU → IR → functional group → fragments → final structure.</p>
+<div class="grid2">
+<div class="card">
+<h3 style="font-size:17px;margin-bottom:12px">IR absorption fingerprints</h3>
+<table>
+<tr><th>Bond</th><th>cm⁻¹</th><th>Shape</th></tr>
+<tr><td>O−H (acid)</td><td class="mono">2500−3300</td><td>Very broad</td></tr>
+<tr><td>O−H (alcohol)</td><td class="mono">3200−3550</td><td>Broad</td></tr>
+<tr><td>N−H</td><td class="mono">3300−3500</td><td>1−2 sharp peaks</td></tr>
+<tr><td>C−H</td><td class="mono">2850−3100</td><td>Medium (always present)</td></tr>
+<tr><td>C=O ester</td><td class="mono">~1735</td><td>Strong, sharp</td></tr>
+<tr><td>C=O aldehyde/ketone</td><td class="mono">~1715</td><td>Strong, sharp</td></tr>
+<tr><td>C=O acid</td><td class="mono">~1710</td><td>Strong (+ broad O−H)</td></tr>
+<tr><td>C=C</td><td class="mono">1620−1680</td><td>Medium</td></tr>
+</table>
+</div>
+<div class="card">
+<h3 style="font-size:17px;margin-bottom:12px">Mass spec fragment losses</h3>
+<table>
+<tr><th>Peak</th><th>Loss</th><th>Means</th></tr>
+<tr><td class="mono">M−15</td><td class="mono">CH₃</td><td>Methyl group</td></tr>
+<tr><td class="mono">M−17</td><td class="mono">OH</td><td>Alcohol or acid</td></tr>
+<tr><td class="mono">M−29</td><td class="mono">C₂H₅ / CHO</td><td>Ethyl or aldehyde</td></tr>
+<tr><td class="mono">M−31</td><td class="mono">OCH₃</td><td>Methyl ester</td></tr>
+<tr><td class="mono">M−45</td><td class="mono">OC₂H₅ / COOH</td><td>Ethyl ester or acid</td></tr>
+<tr><td class="mono">m/z 29</td><td class="mono">C₂H₅⁺ / CHO⁺</td><td>Ethyl / aldehyde cation</td></tr>
+<tr><td class="mono">m/z 43</td><td class="mono">CH₃CO⁺</td><td>Acylium — very common</td></tr>
+</table>
+<p style="font-size:13px;color:var(--gray);margin-top:10px">DoU = (2n + 2 − m) ÷ 2 for CₙHₘOₓ. Ignore oxygen. DoU 1 = one C=O or ring. DoU 4 = benzene.</p>
+</div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3 style="font-size:17px;margin-bottom:12px">¹H NMR — proton environments</h3>
+<p style="font-size:14px;color:var(--gray);margin-bottom:12px">Each unique hydrogen environment gives one signal. The integration ratio tells you HOW MANY hydrogens in each environment. Splitting (n+1 rule): a signal splits into n+1 peaks where n = hydrogens on the ADJACENT carbon.</p>
+<table>
+<tr><th>Environment</th><th>Chemical shift (ppm)</th></tr>
+<tr><td class="mono">R−CH₃ (alkyl)</td><td class="mono">0.9−1.7</td></tr>
+<tr><td class="mono">CH₃−C=O (next to carbonyl)</td><td class="mono">2.0−2.7</td></tr>
+<tr><td class="mono">O−CH (next to oxygen)</td><td class="mono">3.3−4.8</td></tr>
+<tr><td class="mono">R−OH / R−NH</td><td class="mono">1−6 (variable)</td></tr>
+<tr><td class="mono">CHO (aldehyde H)</td><td class="mono">9.4−10.0</td></tr>
+<tr><td class="mono">COOH (acid H)</td><td class="mono">9−13</td></tr>
+</table>
+</div>
+</div></section>
+
+<section id="polymers"><div class="wrap">
+<span class="tag">Topic 2</span>
+<h2>Polymers &amp; macromolecules</h2>
+<p class="sub">Polymers are long chains built from small repeating units (monomers). Two ways they form — know which is which.</p>
+<div class="grid2">
+<div class="card"><h3 style="font-size:17px;margin-bottom:10px">Addition polymers</h3><p style="font-size:14px;color:var(--gray)">Made from alkene monomers. The C=C double bond opens and monomers join with NO atoms lost. Examples: polyethene, PVC, polystyrene, polypropene. The repeat unit has the same atoms as the monomer.</p><p style="font-size:13px;margin-top:8px" class="mono">n(CH₂=CH₂) → −(CH₂−CH₂)ₙ−</p></div>
+<div class="card"><h3 style="font-size:17px;margin-bottom:10px">Condensation polymers</h3><p style="font-size:14px;color:var(--gray)">Monomers join and a small molecule (usually H₂O) is lost each time. Needs two functional groups per monomer. Examples: polyesters (acid + alcohol), polyamides/nylon (acid + amine), proteins (amino acids).</p><p style="font-size:13px;margin-top:8px" class="mono">diacid + diol → polyester + nH₂O</p></div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3 style="font-size:16px;margin-bottom:8px">Biological macromolecules</h3>
+<p style="font-size:14px;color:var(--gray)">Proteins = amino acid monomers linked by amide (peptide) bonds. Carbohydrates = sugar monomers linked by glycosidic bonds. Triglycerides = glycerol + 3 fatty acids (ester bonds). All formed by condensation, all broken by hydrolysis.</p>
+</div>
+</div></section>
+
+<section id="quiz"><div class="wrap">
+<span class="tag">Test yourself</span>
+<h2>Practice questions</h2>
+<p class="sub">Instant feedback with explanations. Your score tracks at the bottom right.</p>
+<div id="quizBox"></div>
+</div></section>
+
+<footer><div class="wrap">
+Built as a study companion for QCAA Chemistry Unit 4. Always cross-check against your syllabus and data booklet. Spectroscopy values are typical ranges — your exam data sheet takes precedence.
+</div></footer>
+
+<div class="score-pill" id="scorePill">Score: 0 / 0</div>
+
+<script>
+const molecules={
+alcohol:{name:"Ethanol (alcohol)",detail:"CH₃CH₂OH — the OH group hydrogen bonds, giving alcohols high boiling points and water solubility. Suffix: -ol",
+atoms:[{x:150,y:150,el:"C",c:"#16233B"},{x:270,y:150,el:"C",c:"#16233B"},{x:390,y:150,el:"O",c:"#D85A30",fg:1},{x:470,y:100,el:"H",c:"#888780",fg:1},{x:90,y:90,el:"H",c:"#888780"},{x:90,y:210,el:"H",c:"#888780"},{x:150,y:50,el:"H",c:"#888780"},{x:270,y:50,el:"H",c:"#888780"},{x:270,y:250,el:"H",c:"#888780"}],
+bonds:[[0,1],[1,2],[2,3],[0,4],[0,5],[0,6],[1,7],[1,8]]},
+acid:{name:"Ethanoic acid (carboxylic acid)",detail:"CH₃COOH — the COOH has both C=O and O−H. Sour smell, weakly acidic, H-bonds in pairs. Suffix: -anoic acid",
+atoms:[{x:130,y:150,el:"C",c:"#16233B"},{x:270,y:150,el:"C",c:"#16233B",fg:1},{x:370,y:70,el:"O",c:"#D85A30",fg:1},{x:370,y:230,el:"O",c:"#D85A30",fg:1},{x:470,y:230,el:"H",c:"#888780",fg:1},{x:70,y:90,el:"H",c:"#888780"},{x:70,y:210,el:"H",c:"#888780"},{x:130,y:50,el:"H",c:"#888780"}],
+bonds:[[0,1],[1,2],[1,2],[1,3],[3,4],[0,5],[0,6],[0,7]]},
+ester:{name:"Ethyl ethanoate (ester)",detail:"CH₃COOC₂H₅ — the COO bridge links acid and alkyl parts. Sweet fruity smell. Name = ethyl (alcohol part) + ethanoate (acid part)",
+atoms:[{x:80,y:150,el:"C",c:"#16233B"},{x:190,y:150,el:"C",c:"#16233B",fg:1},{x:260,y:70,el:"O",c:"#D85A30",fg:1},{x:290,y:210,el:"O",c:"#D85A30",fg:1},{x:400,y:170,el:"C",c:"#16233B"},{x:510,y:130,el:"C",c:"#16233B"},{x:40,y:90,el:"H",c:"#888780"},{x:40,y:210,el:"H",c:"#888780"},{x:80,y:60,el:"H",c:"#888780"},{x:420,y:250,el:"H",c:"#888780"},{x:560,y:60,el:"H",c:"#888780"},{x:570,y:190,el:"H",c:"#888780"}],
+bonds:[[0,1],[1,2],[1,2],[1,3],[3,4],[4,5],[0,6],[0,7],[0,8],[4,9],[5,10],[5,11]]},
+aldehyde:{name:"Ethanal (aldehyde)",detail:"CH₃CHO — the CHO group is on the END of the chain. Gives a silver mirror with Tollens' reagent. Suffix: -al",
+atoms:[{x:180,y:150,el:"C",c:"#16233B"},{x:330,y:150,el:"C",c:"#16233B",fg:1},{x:430,y:70,el:"O",c:"#D85A30",fg:1},{x:430,y:230,el:"H",c:"#888780",fg:1},{x:120,y:90,el:"H",c:"#888780"},{x:120,y:210,el:"H",c:"#888780"},{x:180,y:50,el:"H",c:"#888780"}],
+bonds:[[0,1],[1,2],[1,2],[1,3],[0,4],[0,5],[0,6]]},
+ketone:{name:"Propanone (ketone)",detail:"CH₃COCH₃ — the C=O is in the MIDDLE with carbons both sides. Nail polish smell. Cannot be oxidised further. Suffix: -one",
+atoms:[{x:130,y:170,el:"C",c:"#16233B"},{x:300,y:150,el:"C",c:"#16233B",fg:1},{x:300,y:50,el:"O",c:"#D85A30",fg:1},{x:470,y:170,el:"C",c:"#16233B"},{x:70,y:110,el:"H",c:"#888780"},{x:70,y:230,el:"H",c:"#888780"},{x:130,y:260,el:"H",c:"#888780"},{x:530,y:110,el:"H",c:"#888780"},{x:530,y:230,el:"H",c:"#888780"},{x:470,y:260,el:"H",c:"#888780"}],
+bonds:[[0,1],[1,2],[1,2],[1,3],[0,4],[0,5],[0,6],[3,7],[3,8],[3,9]]},
+amine:{name:"Methylamine (amine)",detail:"CH₃NH₂ — the NH₂ contains nitrogen. Fishy smell, weakly basic. Suffix: -amine",
+atoms:[{x:200,y:150,el:"C",c:"#16233B"},{x:360,y:150,el:"N",c:"#185FA5",fg:1},{x:460,y:90,el:"H",c:"#888780",fg:1},{x:460,y:210,el:"H",c:"#888780",fg:1},{x:140,y:90,el:"H",c:"#888780"},{x:140,y:210,el:"H",c:"#888780"},{x:200,y:50,el:"H",c:"#888780"}],
+bonds:[[0,1],[1,2],[1,3],[0,4],[0,5],[0,6]]}
+};
+const order=["alcohol","acid","ester","aldehyde","ketone","amine"];
+const labels={alcohol:"Alcohol",acid:"Carboxylic acid",ester:"Ester",aldehyde:"Aldehyde",ketone:"Ketone",amine:"Amine"};
+const tabsBox=document.getElementById("molTabs");
+order.forEach((k,i)=>{const b=document.createElement("button");b.className="mol-tab"+(i===0?" active":"");b.textContent=labels[k];b.onclick=()=>{document.querySelectorAll(".mol-tab").forEach(t=>t.classList.remove("active"));b.classList.add("active");renderMol(k)};tabsBox.appendChild(b)});
+function renderMol(key){
+const m=molecules[key],svg=document.getElementById("molsvg");
+let h="",cnt={},dr={};
+m.bonds.forEach(b=>{const k=b[0]+"-"+b[1];cnt[k]=(cnt[k]||0)+1});
+m.bonds.forEach(b=>{const k=b[0]+"-"+b[1],tot=cnt[k];dr[k]=(dr[k]||0)+1;const a1=m.atoms[b[0]],a2=m.atoms[b[1]];const dx=a2.y-a1.y,dy=a1.x-a2.x,len=Math.sqrt(dx*dx+dy*dy)||1;const off=tot>1?(dr[k]===1?-5:5):0,ox=dx/len*off,oy=dy/len*off;h+='<line x1="'+(a1.x+ox)+'" y1="'+(a1.y+oy)+'" x2="'+(a2.x+ox)+'" y2="'+(a2.y+oy)+'" stroke="#B4B2A9" stroke-width="2.5" stroke-linecap="round"/>'});
+m.atoms.forEach((a,i)=>{const r=a.el==="H"?16:24,cls=a.fg?"fg-pulse":"",wob=a.el!=="H"?"atom-float":"";h+='<g class="'+wob+'" style="animation-delay:'+(i*0.3)+'s"><circle class="'+cls+'" cx="'+a.x+'" cy="'+a.y+'" r="'+r+'" fill="'+a.c+'"/><text x="'+a.x+'" y="'+(a.y+5)+'" text-anchor="middle" fill="#fff" font-size="'+(a.el==="H"?13:16)+'" font-weight="600" font-family="Inter">'+a.el+'</text></g>'});
+svg.innerHTML=h;
+document.getElementById("molname").textContent=m.name;
+document.getElementById("moldetail").textContent=m.detail;
+}
+renderMol("alcohol");
+
+const quiz=[
+{q:"A compound has empirical formula CH₂O and molecular ion peak at m/z = 60. What is its molecular formula?",opts:["CH₂O","C₂H₄O₂","C₃H₆O₃","C₄H₈O₄"],ans:1,exp:"CH₂O has mass 30. 60÷30 = 2, so molecular formula is C₂H₄O₂ (ethanoic acid or methyl methanoate)."},
+{q:"An IR spectrum shows a strong sharp peak at 1735 cm⁻¹ and NO broad peak around 3000. Which group is present?",opts:["Carboxylic acid","Alcohol","Ester","Amine"],ans:2,exp:"C=O at ~1735 with no broad O−H points to an ester. A carboxylic acid would also show a broad O−H at 2500−3300."},
+{q:"What is the degree of unsaturation for C₄H₆?",opts:["0","1","2","3"],ans:2,exp:"DoU = (2×4 + 2 − 6)/2 = 4/2 = 2. Two degrees means either two double bonds, one triple bond, or a ring plus a double bond."},
+{q:"Which reagent distinguishes an aldehyde from a ketone?",opts:["Bromine water","Tollens' reagent","Concentrated H₂SO₄","Sodium hydroxide"],ans:1,exp:"Tollens' reagent gives a silver mirror with aldehydes (which are reducing agents) but no reaction with ketones."},
+{q:"A primary alcohol is oxidised with excess acidified dichromate. What is the final product?",opts:["Aldehyde","Ketone","Carboxylic acid","Ester"],ans:2,exp:"Primary alcohol → aldehyde → carboxylic acid. With excess oxidant it goes all the way to the carboxylic acid. The dichromate turns orange to green."},
+{q:"Ethanoic acid reacts with propan-1-ol and concentrated H₂SO₄. What type of reaction and product?",opts:["Addition → ester","Condensation → propyl ethanoate","Substitution → ethyl propanoate","Oxidation → propanone"],ans:1,exp:"This is esterification (a condensation reaction). The acid gives 'ethanoate', the alcohol gives 'propyl' → propyl ethanoate, plus water."},
+{q:"Which has the highest boiling point (all with 3 carbons)?",opts:["Propane","Propanal","Propan-1-ol","Propanoic acid"],ans:3,exp:"Carboxylic acids have the strongest intermolecular forces — they hydrogen bond in dimers (pairs), effectively doubling their size."},
+{q:"In ¹H NMR, a signal is split into a triplet. How many hydrogens are on the adjacent carbon?",opts:["1","2","3","4"],ans:1,exp:"The n+1 rule: a triplet (3 peaks) means n+1 = 3, so n = 2 hydrogens on the neighbouring carbon."},
+{q:"Which monomer type forms addition polymers?",opts:["Amino acids","Alkenes","Diols and diacids","Sugars"],ans:1,exp:"Addition polymers form from alkenes — the C=C bond opens and monomers join with no atoms lost. Polyethene comes from ethene."},
+{q:"A mass spectrum of a compound (M⁺ = 74) shows a strong peak at m/z = 57. What was lost?",opts:["CH₃ (15)","OH (17)","OCH₃ (31)","C₂H₅ (29)"],ans:1,exp:"74 − 57 = 17, which is the loss of OH. This suggests an alcohol or carboxylic acid group in the molecule."}
+];
+let score=0,answered=0;
+const qb=document.getElementById("quizBox");
+quiz.forEach((item,qi)=>{
+const d=document.createElement("div");d.className="quiz-q";
+let opts="";item.opts.forEach((o,oi)=>{opts+='<button class="quiz-opt" data-q="'+qi+'" data-o="'+oi+'">'+o+'</button>'});
+d.innerHTML='<h4>'+(qi+1)+'. '+item.q+'</h4>'+opts+'<div class="quiz-explain" id="exp'+qi+'">'+item.exp+'</div>';
+qb.appendChild(d);
+});
+document.querySelectorAll(".quiz-opt").forEach(btn=>{
+btn.onclick=()=>{
+const qi=+btn.dataset.q,oi=+btn.dataset.o,item=quiz[qi];
+const parent=btn.closest(".quiz-q");
+if(parent.dataset.done)return;
+parent.dataset.done="1";answered++;
+parent.querySelectorAll(".quiz-opt").forEach((b,bi)=>{b.style.pointerEvents="none";if(bi===item.ans)b.classList.add("correct")});
+if(oi===item.ans){score++}else{btn.classList.add("wrong")}
+document.getElementById("exp"+qi).classList.add("show");
+document.getElementById("scorePill").textContent="Score: "+score+" / "+answered;
+};
+});
+</script>
+</body>
+</html>
